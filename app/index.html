@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#14213D">
+<title>Cuadrantia · Generador de cuadrantes de turnos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314213D'/%3E%3Crect x='12' y='12' width='18' height='18' rx='4' fill='%23FF7A3D'/%3E%3Crect x='34' y='12' width='18' height='18' rx='4' fill='%23fff' opacity='.9'/%3E%3Crect x='12' y='34' width='18' height='18' rx='4' fill='%23fff' opacity='.9'/%3E%3Crect x='34' y='34' width='18' height='18' rx='4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#14213D;--ink2:#2B3A5C;--muted:#5D6B86;--line:#E3E7EF;--bg:#F6F4EF;--card:#fff;
+  --acc:#FF7A3D;--acc2:#E8622A;--ok:#1F9D6B;--warn:#E0A100;--bad:#D6453D;
+  --r:14px;--sh:0 1px 2px rgba(20,33,61,.06),0 6px 24px rgba(20,33,61,.07);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+.logo svg{width:30px;height:30px}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.14);letter-spacing:.04em;text-transform:uppercase}
+.badge.pro{background:var(--acc);color:#fff}
+.top .sp{flex:1}
+.top .btn{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.top .btn.primary{background:var(--acc);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;line-height:1;transition:transform .08s ease,background .15s ease,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(255,122,61,.35)}
+.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:99px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.tab .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:12px;color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on .n{background:var(--acc);color:#fff}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.card p.sub{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}
+.field input,.field select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;font-weight:500;min-width:0}
+.field input:focus,.field select:focus{outline:2px solid rgba(255,122,61,.45);border-color:var(--acc)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;align-items:end;background:#FCFCFD}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.shift-item{grid-template-columns:44px 1.3fr .6fr .9fr .9fr .9fr .9fr auto}
+.emp-item{grid-template-columns:1.4fr .7fr 2fr auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:600;background:#fff;display:inline-flex;align-items:center;gap:6px;user-select:none}
+.chip input{margin:0;accent-color:var(--acc)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.color{width:44px;height:40px;border:1px solid var(--line);border-radius:9px;padding:3px;background:#fff}
+.cov{width:100%;border-collapse:separate;border-spacing:0 6px}
+.cov th{font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:4px}
+.cov td{text-align:center}
+.cov td:first-child{text-align:left;font-weight:700;white-space:nowrap;padding-right:10px}
+.cov input{width:52px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 4px}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+/* Grid */
+.gridbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gridbar h2{margin:0;font-size:20px}
+.month{display:flex;align-items:center;gap:6px}
+.month select,.month input{border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;font-weight:600}
+.scroller{overflow:auto;border-radius:12px;border:1px solid var(--line);background:#fff;max-height:70vh;-webkit-overflow-scrolling:touch}
+table.g{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center}
+table.g thead th{position:sticky;top:0;background:#fff;z-index:2;font-weight:700;padding:6px 2px;min-width:34px}
+table.g thead th .wd{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+table.g th.we{background:#FBF6EE}
+table.g th.hol{background:#FFE9DD;color:var(--acc2);cursor:pointer}
+table.g thead th.day{cursor:pointer}
+table.g .name{position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:6px 10px;font-weight:700;white-space:nowrap;min-width:130px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+table.g thead .name{z-index:3}
+table.g td.c{height:36px;min-width:34px;cursor:pointer;position:relative;font-weight:800;transition:filter .12s}
+table.g td.c:hover{filter:brightness(.93)}
+table.g td.c.we{background:#FDFAF5}
+table.g td.c .lk{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.55}
+table.g td.c.err{box-shadow:inset 0 0 0 2px var(--bad)}
+table.g td.c.wrn{box-shadow:inset 0 0 0 2px var(--warn)}
+table.g td.c.fresh{animation:fill .35s ease both}
+@keyframes fill{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+table.g td.sum{padding:4px 8px;font-weight:700;white-space:nowrap;background:#FAFBFC}
+table.g td.sum small{color:var(--muted);font-weight:600}
+table.g tr.covrow td{font-size:11px;font-weight:700;height:26px;background:#FAFBFC}
+.cov-ok{color:var(--ok)}.cov-bad{color:#fff;background:var(--bad)!important}.cov-over{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--line);padding:5px 9px;border-radius:99px}
+.issues{margin-top:14px;display:grid;gap:6px}
+.issue{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.4}
+.issue.bad{background:#FDECEA;color:#8E2A24}.issue.warn{background:#FFF6DB;color:#7A5A00}.issue.ok{background:#E6F6EF;color:#14674A}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+/* Popover & modal */
+.pop{position:fixed;z-index:60;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(20,33,61,.25);padding:8px;display:grid;gap:4px;min-width:200px;animation:pop .15s ease}
+.pop .ttl{font-size:12px;color:var(--muted);font-weight:700;padding:6px 8px 4px}
+.pop button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:9px;text-align:left;font-weight:600;font-size:14px}
+.pop button:hover{background:#F2F4F8}
+.pop .k{display:inline-grid;place-items:center;min-width:28px;height:24px;border-radius:6px;font-size:12px;font-weight:800;padding:0 4px}
+.scrim{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:70;display:grid;place-items:center;padding:16px;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .25s ease;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}
+.modal p{color:var(--ink2);line-height:1.55;margin:0 0 14px}
+.steps{display:grid;gap:10px;margin:14px 0 18px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.step div{line-height:1.45;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:90;box-shadow:var(--sh);animation:pop .2s ease;max-width:90vw;text-align:center}
+.loader{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.upsell{background:linear-gradient(135deg,#14213D,#2B3A5C);color:#fff;border-radius:var(--r);padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.upsell b{font-size:15px}.upsell span{opacity:.8;font-size:13.5px}
+.upsell .sp{flex:1}
+.foot{color:var(--muted);font-size:12.5px;text-align:center;padding:24px 16px 40px;line-height:1.6}
+#print{display:none}
+@media (max-width:900px){
+  .shift-item{grid-template-columns:44px 1fr 70px;}
+  .shift-item .f-time,.shift-item .f-time2{grid-column:span 1}
+  .emp-item{grid-template-columns:1fr 90px}
+  .emp-item .f-chips{grid-column:1/-1}
+  .top .lbl{display:none}
+  .pop{left:8px!important;right:8px!important;bottom:8px!important;top:auto!important;min-width:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .wrap{padding:12px}
+}
+@media (max-width:560px){.shift-item{grid-template-columns:44px 1fr 64px}.shift-item .f-time{grid-column:span 1}}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  html,body{background:#fff!important}
+  #app,.top,.toast,.pop,.scrim{display:none!important}
+  #print{display:block;font-size:10.5px;color:#000}
+  #print h1{font-size:15px;margin:0 0 2px}
+  #print .meta{font-size:10px;margin-bottom:6px;color:#333}
+  #print table{border-collapse:collapse;width:100%}
+  #print th,#print td{border:1px solid #999;padding:4px 1px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print td.n{text-align:left;padding-left:4px;font-weight:700;white-space:nowrap}
+  #print .lgp{margin-top:6px;font-size:9.5px}
+  #print .wm{margin-top:8px;font-size:11px;font-weight:700;color:#E8622A}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FF7A3D" opacity=".0"/><rect x="6" y="6" width="24" height="24" rx="6" fill="#FF7A3D"/><rect x="34" y="6" width="24" height="24" rx="6" fill="#fff" opacity=".92"/><rect x="6" y="34" width="24" height="24" rx="6" fill="#fff" opacity=".92"/><rect x="34" y="34" width="24" height="24" rx="6" fill="#fff" opacity=".3"/></svg>Cuadrantia <span class="badge" id="edBadge"></span></div>
+  <div class="sp"></div>
+  <button class="btn sm" id="bUndo" title="Deshacer (Ctrl+Z)">↶<span class="lbl"> Deshacer</span></button>
+  <button class="btn sm" id="bMenu" title="Exportar, imprimir y copias">⋯<span class="lbl"> Archivo</span></button>
+  <button class="btn sm primary" id="bGen">⚡<span class="lbl"> Generar cuadrante</span></button>
+</header>
+<div id="app" class="wrap">
+  <div id="upsellBox"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+  <div class="foot">Cuadrantia funciona entero en tu navegador. Tus datos se guardan solo en este dispositivo y nunca se envían a ningún servidor.<br>Las comprobaciones laborales son una ayuda orientativa basada en el Estatuto de los Trabajadores; revisa siempre tu convenio colectivo.</div>
+</div>
+<div id="print"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+"use strict";
+const EDITION = "free"; // "free" | "pro"
+const PRO = EDITION === "pro";
+const FREE_MAX_EMP = 5;
+const BUY_URL = "https://ko-fi.com/l3x/shop";
+const STORE_KEY = "cuadrantia.v1";
+const DAYS = ["L","M","X","J","V","S","D"];
+const DAYS_LONG = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const $ = (s,el=document)=>el.querySelector(s);
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n=>String(n).padStart(2,"0");
+const iso = (y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+
+/* ---------- State ---------- */
+function defaultShifts(){return [
+  {id:"m",name:"Mañana",code:"M",start:"07:00",end:"15:00",start2:"",end2:"",color:"#FFD36B"},
+  {id:"t",name:"Tarde",code:"T",start:"15:00",end:"23:00",start2:"",end2:"",color:"#8CCBFF"},
+  {id:"n",name:"Noche",code:"N",start:"23:00",end:"07:00",start2:"",end2:"",color:"#A99BFF"}];}
+function blankState(){
+  const now=new Date(); let y=now.getFullYear(), m=now.getMonth()+1; if(m>11){m=0;y++;}
+  return {v:1,business:"Mi negocio",year:y,month:m,
+    rules:{minRest:12,maxDaily:9,minDaysOff:2,maxConsecutive:6,tolerance:0},
+    shifts:defaultShifts(),coverage:{m:[1,1,1,1,1,1,1],t:[1,1,1,1,1,1,1],n:[0,0,0,0,0,0,0]},
+    employees:[],holidays:{},grid:{},locked:{},seed:1,generated:false,tab:"shifts",welcomed:false};
+}
+function sampleState(){
+  const s=blankState(); s.business="Bar La Plaza"; s.welcomed=true; s.tab="grid";
+  s.shifts=[
+    {id:"m",name:"Mañana",code:"M",start:"07:30",end:"15:30",start2:"",end2:"",color:"#FFD36B"},
+    {id:"t",name:"Tarde",code:"T",start:"15:30",end:"23:30",start2:"",end2:"",color:"#8CCBFF"},
+    {id:"p",name:"Partido",code:"P",start:"12:00",end:"16:00",start2:"20:00",end2:"24:00",color:"#9BE3B5"}];
+  s.coverage={m:[2,2,2,2,2,3,2],t:[1,1,1,2,2,3,2],p:[0,0,0,0,1,1,1]};
+  const names=PRO?["Lucía","Marcos","Ainhoa","Javi","Rocío","Dani","Nerea"]:["Lucía","Marcos","Ainhoa","Javi","Rocío"];
+  s.employees=names.map((n,i)=>({id:uid(),name:n,hours:i===4?24:40,shifts:i===2?["m","p"]:["m","t","p"],fixedOff:i===1?[0]:[],vac:[]}));
+  if(!PRO){s.coverage={m:[1,1,1,1,2,2,2],t:[1,1,1,1,2,2,1],p:[0,0,0,0,1,1,0]};}
+  return s;
+}
+let S = load() || blankState();
+let undo=[];
+function load(){try{const r=localStorage.getItem(STORE_KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
+function migrate(o){const b=blankState();const r=Object.assign(b,o,{rules:Object.assign(b.rules,o.rules||{})});r.shifts=(r.shifts||[]).map(sh=>Object.assign({},sh,{color:/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#CCCCCC",code:String(sh.code||"?").slice(0,2),name:String(sh.name||"Turno").slice(0,20)}));r.employees=(r.employees||[]).map(e=>Object.assign({},e,{name:String(e.name||"Sin nombre").slice(0,28),hours:Math.max(0,Math.min(60,+e.hours||0))}));return r}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){toast("No se pudo guardar en este navegador (¿modo privado?). Haz una copia de seguridad.")}},150)}
+function pushUndo(){undo.push(JSON.stringify({grid:S.grid,locked:S.locked,employees:S.employees,shifts:S.shifts,coverage:S.coverage,holidays:S.holidays,generated:S.generated}));if(undo.length>30)undo.shift()}
+function doUndo(){const u=undo.pop();if(!u){toast("Nada que deshacer");return}Object.assign(S,JSON.parse(u));save();render();toast("Deshecho")}
+
+/* ---------- Time helpers ---------- */
+const tm = t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+(m||0)};
+function segs(sh){const out=[];const a=tm(sh.start),b=tm(sh.end);if(a!=null&&b!=null){out.push([a,b<=a?b+1440:b])}
+  const c=tm(sh.start2),d=tm(sh.end2);if(c!=null&&d!=null){let cc=c,dd=d;if(out.length&&cc<out[0][0])cc+=1440;if(dd<=cc)dd+=1440;out.push([cc,dd])}return out}
+function shHours(sh){return segs(sh).reduce((a,[x,y])=>a+(y-x),0)/60}
+function shStart(sh){const s=segs(sh);return s.length?s[0][0]:0}
+function shEnd(sh){const s=segs(sh);return s.length?s[s.length-1][1]:0}
+function isNight(sh){let mins=0;segs(sh).forEach(([a,b])=>{for(let t=a;t<b;t+=15){const h=(t%1440)/60;if(h>=22||h<6)mins+=15}});return mins>=180}
+function shiftById(id){return S.shifts.find(s=>s.id===id)}
+function daysIn(y,m){return new Date(y,m+1,0).getDate()}
+function wdIdx(y,m,d){return (new Date(y,m,d).getDay()+6)%7}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);const mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function nationalHolidays(y){const l=[[0,1],[0,6],[4,1],[7,15],[9,12],[10,1],[11,6],[11,8],[11,25]].map(([m,d])=>iso(y,m,d));const e=easter(y);const gf=new Date(e);gf.setDate(e.getDate()-2);l.push(iso(gf.getFullYear(),gf.getMonth(),gf.getDate()));return l}
+function holidaySet(){const key=`${S.year}-${S.month}`;if(!S.holidays[key]){S.holidays[key]=nationalHolidays(S.year).filter(d=>d.startsWith(`${S.year}-${pad(S.month+1)}`))}return new Set(S.holidays[key])}
+
+/* ---------- Generation ---------- */
+function rng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function weeksOfMonth(y,m){const n=daysIn(y,m);const w=[];let cur=[];for(let d=1;d<=n;d++){cur.push(d);if(wdIdx(y,m,d)===6||d===n){w.push(cur);cur=[]}}return w}
+function requiredOff(len){return Math.floor(S.rules.minDaysOff*len/7+1e-9)}
+function demandFor(shId,y,m,d,hol){const c=S.coverage[shId]||[0,0,0,0,0,0,0];const wd=hol.has(iso(y,m,d))?6:wdIdx(y,m,d);return +c[wd]||0}
+function generate(){
+  if(!S.employees.length){toast("Añade primero a tu equipo");setTab("team");return}
+  if(!S.shifts.length){toast("Define al menos un turno");setTab("shifts");return}
+  pushUndo();
+  S.seed=(S.seed*7+13)%100000+1;
+  let best=null;
+  for(let k=0;k<80;k++){const r=buildOnce(S.seed*101+k);if(!best||r.score<best.score)best=r;if(best.gaps===0&&k>=25)break}
+  S.grid=best.grid;S.generated=true;S.lastGaps=best.gaps;
+  save();setTab("grid",true);
+  const g=S.lastGaps;toast(g?`Cuadrante generado. Faltan ${g} turno${g>1?"s":""} por cubrir: revisa los avisos.`:"Cuadrante generado y todos los turnos cubiertos ✓");
+}
+function buildOnce(seed){
+  const y=S.year,m=S.month,n=daysIn(y,m),hol=holidaySet(),R=S.rules,rand=rng(seed);
+  const grid={},locked=S.locked||{};
+  const emps=S.employees;
+  emps.forEach(e=>{grid[e.id]={};const L=locked[e.id]||{};Object.keys(L).forEach(k=>{if(L[k]&&S.grid[e.id]&&S.grid[e.id][k]!=null)grid[e.id][k]=S.grid[e.id][k]})});
+  // vacations
+  emps.forEach(e=>(e.vac||[]).forEach(dt=>{if(dt.startsWith(`${y}-${pad(m+1)}`)&&!grid[e.id][dt])grid[e.id][dt]="V"}));
+  const weekOf={};weeksOfMonth(y,m).forEach((w,i)=>w.forEach(d=>weekOf[d]={i,len:w.length,days:w}));
+  const target={},hrs={},cnt={},wk={};
+  emps.forEach(e=>{const vacDays=Object.values(grid[e.id]).filter(v=>v==="V").length;target[e.id]=(+e.hours||0)*(n-vacDays)/7;hrs[e.id]=0;cnt[e.id]={we:0};S.shifts.forEach(s=>cnt[e.id][s.id]=0)});
+  const shOrder=[...S.shifts].sort((a,b)=>(isNight(b)-isNight(a))||(shHours(b)-shHours(a)));
+  const workedOn=(e,d)=>{if(d<1||d>n)return null;const v=grid[e.id][iso(y,m,d)];return v&&v!=="L"&&v!=="V"?shiftById(v):null};
+  const restOk=(e,d,sh)=>{const p=workedOn(e,d-1);if(p&&(1440+shStart(sh))-shEnd(p)<R.minRest*60)return false;const q=workedOn(e,d+1);if(q&&(1440+shStart(q))-shEnd(sh)<R.minRest*60)return false;return true};
+  const consec=(e,d)=>{let c=0;for(let k=d-1;k>=1&&workedOn(e,k);k--)c++;let f=0;for(let k=d+1;k<=n&&workedOn(e,k);k++)f++;return c+1+f};
+  const weekStats=(e,d)=>{const w=weekOf[d];let days=0,h=0;w.days.forEach(k=>{const s=workedOn(e,k);if(s){days++;h+=shHours(s)}});return{days,h,w}};
+  // count locked work
+  emps.forEach(e=>{for(let d=1;d<=n;d++){const s=workedOn(e,d);if(s){hrs[e.id]+=shHours(s);cnt[e.id][s.id]++;if(wdIdx(y,m,d)>=5)cnt[e.id].we++}}});
+  const gaps=[];
+  const dayOrder=Array.from({length:n},(_,i)=>i+1).map(d=>[d,S.shifts.reduce((a,sh)=>a+demandFor(sh.id,y,m,d,hol)*shHours(sh),0)+rand()*(seed%3===0?6:1.5)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const order=seed%4===0?Array.from({length:n},(_,i)=>i+1):dayOrder;
+  for(const d of order){
+    const dt=iso(y,m,d),wd=wdIdx(y,m,d),weekend=wd>=5||hol.has(dt);
+    for(const sh of shOrder){
+      let need=demandFor(sh.id,y,m,d,hol);
+      need-=emps.filter(e=>grid[e.id][dt]===sh.id).length;
+      while(need>0){
+        const H=shHours(sh);
+        const cands=emps.filter(e=>{
+          if(grid[e.id][dt])return false;
+          if(e.shifts&&e.shifts.length&&!e.shifts.includes(sh.id))return false;
+          if((e.fixedOff||[]).includes(wd))return false;
+          if(H>R.maxDaily+1e-9)return false;
+          if(!restOk(e,d,sh))return false;
+          if(consec(e,d)>R.maxConsecutive)return false;
+          const st=weekStats(e,d);
+          if(st.days+1>st.w.len-requiredOff(st.w.len))return false;
+          const cap=(+e.hours||0)*1+(+R.tolerance||0);
+          if(st.h+H>cap+1e-9)return false;
+          if(hrs[e.id]+H>(target[e.id]||0)+Math.max(4,H/2)+(+R.tolerance||0)*4)return false;
+          return true});
+        if(!cands.length){gaps.push({d,sh:sh.id,miss:need});break}
+        cands.forEach(e=>{const p=workedOn(e,d-1);const t=target[e.id]||1;
+          e._s=(hrs[e.id]+H)/t*10+cnt[e.id][sh.id]*0.35+(weekend?cnt[e.id].we*0.5:0)+(p&&p.id===sh.id?-1.2:0)+(p&&p.id!==sh.id?0.4:0)+rand()*0.6});
+        cands.sort((a,b)=>a._s-b._s);
+        const e=cands[0];grid[e.id][dt]=sh.id;hrs[e.id]+=H;cnt[e.id][sh.id]++;if(weekend)cnt[e.id].we++;need--;
+      }
+    }
+  }
+  emps.forEach(e=>{for(let d=1;d<=n;d++){const dt=iso(y,m,d);if(!grid[e.id][dt])grid[e.id][dt]="L"}delete e._s});
+  const miss=gaps.reduce((a,g)=>a+g.miss,0);
+  let dev=0,chg=0;emps.forEach(e=>{dev+=Math.abs(hrs[e.id]-target[e.id])/(target[e.id]||1);let prev=null;for(let d=1;d<=n;d++){const v=grid[e.id][iso(y,m,d)];if(v!=="L"&&v!=="V"){if(prev&&prev!==v)chg++;prev=v}}});
+  return {grid,gaps:miss,score:miss*1000+dev*20+chg*0.3};
+}
+
+/* ---------- Validation ---------- */
+function analyse(){
+  const y=S.year,m=S.month,n=daysIn(y,m),hol=holidaySet(),R=S.rules;
+  const cell={},issues=[],per={},cov=[];
+  const get=(e,d)=>{const v=(S.grid[e.id]||{})[iso(y,m,d)];return v&&v!=="L"&&v!=="V"?shiftById(v):null};
+  S.employees.forEach(e=>{
+    per[e.id]={h:0,n:0,we:0,off:0,target:0};
+    const vac=Object.entries(S.grid[e.id]||{}).filter(([k,v])=>k.startsWith(`${y}-${pad(m+1)}`)&&v==="V").length;
+    per[e.id].target=(+e.hours||0)*(n-vac)/7;
+    let run=0;
+    for(let d=1;d<=n;d++){const s=get(e,d),k=e.id+"|"+d;
+      if(s){per[e.id].h+=shHours(s);if(isNight(s))per[e.id].n++;if(wdIdx(y,m,d)>=5)per[e.id].we++;run++;
+        if(run>R.maxConsecutive){cell[k]="err";issues.push(["bad",`${e.name}: ${run} días seguidos trabajando (máx. ${R.maxConsecutive}) el día ${d}.`])}
+        if(shHours(s)>R.maxDaily){cell[k]="err";issues.push(["bad",`${e.name}: el turno ${s.name} del día ${d} dura ${fmtH(shHours(s))}, más de ${R.maxDaily} h ordinarias.`])}
+        const p=get(e,d-1);if(p){const gap=(1440+shStart(s))-shEnd(p);if(gap<R.minRest*60){cell[k]="err";issues.push(["bad",`${e.name}: solo ${fmtH(gap/60)} de descanso entre el día ${d-1} y el ${d} (mínimo ${R.minRest} h).`])}}
+        if(e.shifts&&e.shifts.length&&!e.shifts.includes(s.id)){cell[k]=cell[k]||"wrn";issues.push(["warn",`${e.name} no suele hacer el turno ${s.name} (día ${d}).`])}
+      }else{run=0;per[e.id].off++}
+    }
+    weeksOfMonth(y,m).forEach(w=>{const req=requiredOff(w.length);if(!req)return;const off=w.filter(d=>!get(e,d)).length;if(off<req){w.forEach(d=>{if(get(e,d))cell[e.id+"|"+d]=cell[e.id+"|"+d]||"wrn"});issues.push(["warn",`${e.name}: solo ${off} día${off===1?"":"s"} libre${off===1?"":"s"} la semana del ${w[0]} al ${w[w.length-1]} (recomendado ${req}).`])}});
+    const diff=per[e.id].h-per[e.id].target;
+    const maxSh=Math.max(...S.shifts.map(shHours),1);if(S.generated&&Math.abs(diff)>maxSh*1.25)issues.push(["warn",`${e.name}: ${fmtH(per[e.id].h)} este mes frente a ${fmtH(per[e.id].target)} de su contrato (${diff>0?"+":""}${fmtH(diff)}).`]);
+  });
+  let short=0;
+  for(let d=1;d<=n;d++){const r={};S.shifts.forEach(sh=>{const need=demandFor(sh.id,y,m,d,hol);const have=S.employees.filter(e=>(S.grid[e.id]||{})[iso(y,m,d)]===sh.id).length;r[sh.id]={need,have};if(have<need)short+=need-have});cov[d]=r}
+  if(short)issues.unshift(["bad",`Faltan ${short} turno${short>1?"s":""} por cubrir este mes (casillas rojas en la fila de cobertura). Añade personal, amplía horas o reduce necesidades.`]);
+  return {cell,issues,per,cov,short};
+}
+const fmtH=h=>{const r=Math.round(h*10)/10;return (Number.isInteger(r)?r:r.toFixed(1).replace(".",","))+" h"};
+
+/* ---------- Rendering ---------- */
+const TABS=[["shifts","Turnos"],["team","Equipo"],["needs","Necesidades"],["grid","Cuadrante"],["rules","Reglas"]];
+function setTab(t,fresh){S.tab=t;save();render(fresh)}
+function render(fresh){
+  $("#edBadge").textContent=PRO?"Pro":"Gratis";$("#edBadge").className="badge"+(PRO?" pro":"");
+  $("#tabs").innerHTML=TABS.map(([k,l],i)=>`<button class="tab ${S.tab===k?"on":""}" data-tab="${k}"><span class="n">${i<4?i+1:"⚙"}</span>${l}</button>`).join("");
+  $("#upsellBox").innerHTML=PRO?"":`<div class="upsell"><div><b>Estás usando la versión gratuita</b><br><span>Hasta ${FREE_MAX_EMP} personas. La versión completa añade equipos ilimitados, Excel, calendario para el móvil e impresión sin marca de agua.</span></div><div class="sp"></div><a class="btn primary" href="${BUY_URL}" target="_blank" rel="noopener">Conseguir Cuadrantia completo · 19,90 €</a></div>`;
+  const v=$("#view");
+  ({shifts:vShifts,team:vTeam,needs:vNeeds,grid:vGrid,rules:vRules})[S.tab](v,fresh);
+}
+function vShifts(v){
+  v.innerHTML=`<section class="card"><h2>1 · Tus turnos</h2><p class="sub">Define los turnos que existen en tu negocio. Si hay turno partido, rellena el segundo tramo. La duración se calcula sola.</p>
+  <div class="list" id="sl">${S.shifts.map(sh=>`
+  <div class="item shift-item" data-id="${sh.id}">
+    <label class="field">Color<input class="color" type="color" value="${esc(sh.color)}" data-k="color"></label>
+    <label class="field">Nombre<input value="${esc(sh.name)}" data-k="name" maxlength="20"></label>
+    <label class="field">Letra<input value="${esc(sh.code)}" data-k="code" maxlength="2"></label>
+    <label class="field f-time">Entrada<input type="time" value="${esc(sh.start)}" data-k="start"></label>
+    <label class="field f-time">Salida<input type="time" value="${esc(sh.end)}" data-k="end"></label>
+    <label class="field f-time2">2º tramo entrada<input type="time" value="${esc(sh.start2)}" data-k="start2"></label>
+    <label class="field f-time2">2º tramo salida<input type="time" value="${esc(sh.end2)}" data-k="end2"></label>
+    <div class="row" style="gap:6px"><span class="hint" style="min-width:46px"><b>${fmtH(shHours(sh))}</b></span><button class="btn sm ghost danger" data-del="${sh.id}" title="Eliminar turno">✕</button></div>
+  </div>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="addSh">+ Añadir turno</button><span class="sp" style="flex:1"></span><button class="btn primary" data-go="team">Siguiente: tu equipo →</button></div></section>`;
+  v.querySelectorAll(".shift-item input").forEach(inp=>inp.addEventListener("change",e=>{const id=e.target.closest(".item").dataset.id,sh=shiftById(id);let val=e.target.value;if(e.target.dataset.k==="code")val=val.toUpperCase().trim()||sh.name.slice(0,1).toUpperCase();sh[e.target.dataset.k]=val;save();render()}));
+  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(S.shifts.length<2){toast("Necesitas al menos un turno");return}pushUndo();S.shifts=S.shifts.filter(s=>s.id!==b.dataset.del);delete S.coverage[b.dataset.del];save();render()});
+  $("#addSh").onclick=()=>{const cols=["#FFB3C7","#9BE3B5","#FFC08A","#B5E0F5","#E2C2FF"];const id=uid();S.shifts.push({id,name:"Nuevo turno",code:"X",start:"09:00",end:"17:00",start2:"",end2:"",color:cols[S.shifts.length%cols.length]});S.coverage[id]=[0,0,0,0,0,0,0];save();render()};
+  bindGo(v);
+}
+function vTeam(v){
+  const over=!PRO&&S.employees.length>=FREE_MAX_EMP;
+  v.innerHTML=`<section class="card"><h2>2 · Tu equipo</h2><p class="sub">Añade a cada persona con sus horas semanales de contrato. Marca qué turnos puede hacer, el día que libra siempre (si lo hay) y sus vacaciones.</p>
+  <div class="list">${S.employees.length?S.employees.map(e=>`
+  <div class="item emp-item" data-id="${e.id}">
+    <label class="field">Nombre<input value="${esc(e.name)}" data-k="name" maxlength="28"></label>
+    <label class="field">Horas/semana<input type="number" min="0" max="60" step="0.5" value="${esc(e.hours)}" data-k="hours"></label>
+    <div class="field f-chips">Puede hacer
+      <div class="chips">${S.shifts.map(sh=>`<label class="chip"><input type="checkbox" data-sh="${sh.id}" ${(!e.shifts||!e.shifts.length||e.shifts.includes(sh.id))?"checked":""}><span class="dot" style="background:${esc(sh.color)}"></span>${esc(sh.name)}</label>`).join("")}</div>
+      <span style="margin-top:4px">Libra siempre</span>
+      <div class="chips">${DAYS_LONG.map((d,i)=>`<label class="chip"><input type="checkbox" data-off="${i}" ${(e.fixedOff||[]).includes(i)?"checked":""}>${d.slice(0,3)}</label>`).join("")}</div>
+      <span style="margin-top:4px">Vacaciones / ausencias en ${MONTHS[S.month].toLowerCase()}</span>
+      <div class="row"><input type="date" data-vac min="${iso(S.year,S.month,1)}" max="${iso(S.year,S.month,daysIn(S.year,S.month))}" style="border:1px solid var(--line);border-radius:8px;padding:6px"><input type="date" data-vac2 min="${iso(S.year,S.month,1)}" max="${iso(S.year,S.month,daysIn(S.year,S.month))}" style="border:1px solid var(--line);border-radius:8px;padding:6px"><button class="btn sm" data-addvac>Añadir</button>
+      ${(e.vac||[]).filter(d=>d.startsWith(`${S.year}-${pad(S.month+1)}`)).length?`<span class="hint">${(e.vac||[]).filter(d=>d.startsWith(`${S.year}-${pad(S.month+1)}`)).map(d=>+d.slice(8)).join(", ")}</span><button class="btn sm ghost" data-clrvac>Quitar</button>`:""}</div>
+    </div>
+    <button class="btn sm ghost danger" data-del="${e.id}" title="Eliminar">✕</button>
+  </div>`).join(""):`<div class="empty">Todavía no hay nadie. Añade a la primera persona de tu equipo.</div>`}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="addE">+ Añadir persona</button>${over?`<span class="hint">La versión gratuita admite ${FREE_MAX_EMP} personas. <a href="${BUY_URL}" target="_blank" rel="noopener">Versión completa →</a></span>`:""}<span style="flex:1"></span><button class="btn primary" data-go="needs">Siguiente: necesidades →</button></div></section>`;
+  v.querySelectorAll(".emp-item").forEach(row=>{const e=S.employees.find(x=>x.id===row.dataset.id);
+    row.querySelectorAll("input[data-k]").forEach(inp=>inp.onchange=()=>{e[inp.dataset.k]=inp.dataset.k==="hours"?Math.max(0,Math.min(60,+inp.value||0)):inp.value.trim()||"Sin nombre";save()});
+    row.querySelectorAll("input[data-sh]").forEach(inp=>inp.onchange=()=>{const all=[...row.querySelectorAll("input[data-sh]")];e.shifts=all.filter(x=>x.checked).map(x=>x.dataset.sh);if(!e.shifts.length){inp.checked=true;e.shifts=[inp.dataset.sh];toast("Cada persona debe poder hacer al menos un turno")}save()});
+    row.querySelectorAll("input[data-off]").forEach(inp=>inp.onchange=()=>{e.fixedOff=[...row.querySelectorAll("input[data-off]")].filter(x=>x.checked).map(x=>+x.dataset.off);save()});
+    const add=row.querySelector("[data-addvac]");if(add)add.onclick=()=>{const a=row.querySelector("[data-vac]").value,b=row.querySelector("[data-vac2]").value||a;if(!a){toast("Elige la fecha de inicio");return}let d1=new Date(a),d2=new Date(b);if(d2<d1)[d1,d2]=[d2,d1];e.vac=e.vac||[];for(let d=new Date(d1);d<=d2;d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10);if(!e.vac.includes(k))e.vac.push(k)}save();render();toast("Vacaciones añadidas. Vuelve a generar el cuadrante.")};
+    const clr=row.querySelector("[data-clrvac]");if(clr)clr.onclick=()=>{e.vac=(e.vac||[]).filter(d=>!d.startsWith(`${S.year}-${pad(S.month+1)}`));save();render()};
+  });
+  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{pushUndo();S.employees=S.employees.filter(x=>x.id!==b.dataset.del);delete S.grid[b.dataset.del];save();render()});
+  $("#addE").onclick=()=>{if(!PRO&&S.employees.length>=FREE_MAX_EMP){upsell(`La versión gratuita admite hasta ${FREE_MAX_EMP} personas.`);return}S.employees.push({id:uid(),name:"Persona "+(S.employees.length+1),hours:40,shifts:S.shifts.map(s=>s.id),fixedOff:[],vac:[]});save();render();const ins=v.querySelectorAll(".emp-item input[data-k=name]");const last=ins[ins.length-1];if(last){last.focus();last.select()}};
+  bindGo(v);
+}
+function vNeeds(v){
+  v.innerHTML=`<section class="card"><h2>3 · ¿Cuántas personas necesitas?</h2><p class="sub">Indica cuántas personas hacen falta en cada turno según el día de la semana. Los festivos se cubren como un domingo.</p>
+  <div style="overflow-x:auto"><table class="cov"><thead><tr><th></th>${DAYS_LONG.map(d=>`<th>${d.slice(0,3)}</th>`).join("")}</tr></thead><tbody>
+  ${S.shifts.map(sh=>`<tr><td><span class="dot" style="background:${esc(sh.color)}"></span> ${esc(sh.name)} <span class="hint">${esc(sh.start)}–${esc(sh.end2||sh.end)}</span></td>${[0,1,2,3,4,5,6].map(i=>`<td><input type="number" min="0" max="50" value="${(S.coverage[sh.id]||[])[i]??0}" data-sh="${sh.id}" data-i="${i}"></td>`).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <div id="capacity" class="issues"></div>
+  <div class="row" style="margin-top:12px"><span style="flex:1"></span><button class="btn primary" id="genNow">⚡ Generar cuadrante</button></div></section>`;
+  v.querySelectorAll("input[data-sh]").forEach(inp=>inp.oninput=()=>{const c=S.coverage[inp.dataset.sh]=S.coverage[inp.dataset.sh]||[0,0,0,0,0,0,0];c[+inp.dataset.i]=Math.max(0,Math.min(50,parseInt(inp.value)||0));save();capacity()});
+  $("#genNow").onclick=()=>busyGen();
+  capacity();
+}
+function capacity(){
+  const box=$("#capacity");if(!box)return;
+  let need=0;S.shifts.forEach(sh=>(S.coverage[sh.id]||[]).forEach(c=>need+=(+c||0)*shHours(sh)));
+  const have=S.employees.reduce((a,e)=>a+(+e.hours||0),0);
+  if(!S.employees.length){box.innerHTML=`<div class="issue warn">Añade a tu equipo para comprobar si os llega.</div>`;return}
+  const pct=need?Math.round(have/need*100):100;
+  box.innerHTML=have>=need?`<div class="issue ok">✓ Tu equipo suma ${fmtH(have)}/semana y necesitas ${fmtH(need)}. Os llega (${pct} %).</div>`:`<div class="issue bad">Tu equipo suma ${fmtH(have)}/semana pero necesitas ${fmtH(need)}. Faltan unas ${fmtH(need-have)} semanales: habrá huecos sin cubrir.</div>`;
+}
+function vRules(v){
+  const R=S.rules;
+  v.innerHTML=`<section class="card"><h2>Reglas del cuadrante</h2><p class="sub">Vienen ajustadas al Estatuto de los Trabajadores (descanso de 12 h entre jornadas, día y medio de descanso semanal, 9 h ordinarias al día). Si tu convenio dice otra cosa, cámbialas aquí.</p>
+  <div class="row" style="align-items:flex-end">
+   <label class="field">Nombre del negocio<input id="biz" value="${esc(S.business)}" maxlength="40"></label>
+   <label class="field">Descanso mínimo entre turnos (h)<input type="number" min="0" max="24" data-r="minRest" value="${R.minRest}"></label>
+   <label class="field">Horas máximas por turno<input type="number" min="1" max="24" step="0.5" data-r="maxDaily" value="${R.maxDaily}"></label>
+   <label class="field">Días libres por semana<input type="number" min="0" max="4" step="0.5" data-r="minDaysOff" value="${R.minDaysOff}"></label>
+   <label class="field">Máx. días seguidos trabajando<input type="number" min="1" max="14" data-r="maxConsecutive" value="${R.maxConsecutive}"></label>
+   <label class="field">Margen sobre horas de contrato (h/sem)<input type="number" min="0" max="20" step="0.5" data-r="tolerance" value="${R.tolerance}"></label>
+  </div>
+  <p class="hint" style="margin-top:14px">El Estatuto fija 1,5 días de descanso semanal; muchos convenios de hostelería y comercio dan 2. Puedes poner 1,5. Las reglas son orientativas y no sustituyen a tu asesoría laboral.</p>
+  <div class="row" style="margin-top:6px"><button class="btn danger" id="reset">Borrar todo y empezar de cero</button><button class="btn" id="sample">Cargar ejemplo</button></div></section>`;
+  $("#biz").onchange=e=>{S.business=e.target.value.trim()||"Mi negocio";save()};
+  v.querySelectorAll("[data-r]").forEach(inp=>inp.onchange=()=>{S.rules[inp.dataset.r]=Math.max(0,+inp.value||0);save();toast("Regla guardada. Vuelve a generar para aplicarla.")});
+  $("#reset").onclick=()=>confirmBox("¿Borrar todos los datos?","Se eliminarán turnos, equipo y cuadrantes de este dispositivo. Si quieres conservarlos, haz antes una copia de seguridad.","Borrar todo",()=>{S=blankState();S.welcomed=true;save();render()});
+  $("#sample").onclick=()=>{pushUndo();S=sampleState();save();generate()};
+}
+let lastAnalysis=null;
+function vGrid(v,fresh){
+  const y=S.year,m=S.month,n=daysIn(y,m),hol=holidaySet();
+  if(!S.employees.length){v.innerHTML=`<section class="card"><div class="empty"><h2 style="color:var(--ink)">Aún no hay cuadrante</h2><p>Define tus turnos y tu equipo, o prueba con un ejemplo.</p><div class="row" style="justify-content:center"><button class="btn" data-go="shifts">Empezar</button><button class="btn primary" id="sample2">Ver un ejemplo</button></div></div></section>`;bindGo(v);$("#sample2").onclick=()=>{S=sampleState();save();generate()};return}
+  const A=lastAnalysis=analyse();
+  const yrs=[y-1,y,y+1];
+  const head=`<tr><th class="name">${esc(S.business)}</th>${Array.from({length:n},(_,i)=>{const d=i+1,w=wdIdx(y,m,d),h=hol.has(iso(y,m,d));return`<th class="day ${w>=5?"we":""} ${h?"hol":""}" data-day="${d}" title="${h?"Festivo (clic para quitar)":"Clic para marcar como festivo"}">${d}<span class="wd">${h?"F":DAYS[w]}</span></th>`}).join("")}<th>Horas</th><th title="Turnos nocturnos (3 h o más entre las 22:00 y las 6:00)">🌙</th><th title="Fines de semana">S/D</th>${PRO?"<th>📅</th>":""}</tr>`;
+  const rows=S.employees.map(e=>{const p=A.per[e.id];const diff=p.h-p.target;
+    return `<tr><td class="name" title="${esc(e.name)}">${esc(e.name)}</td>${Array.from({length:n},(_,i)=>{const d=i+1,dt=iso(y,m,d),val=(S.grid[e.id]||{})[dt],sh=val&&shiftById(val),w=wdIdx(y,m,d);const lk=(S.locked[e.id]||{})[dt];const cls=A.cell[e.id+"|"+d]||"";
+      let bg="",txt="";if(sh){bg=`background:${sh.color}`;txt=esc(sh.code)}else if(val==="V"){bg="background:#FFD9E4;color:#A23157";txt="V"}else if(val==="L"){txt='<span style="color:#B5BDCB;font-weight:600">·</span>'}
+      return `<td class="c ${w>=5?"we":""} ${cls} ${fresh?"fresh":""}" style="${bg};${fresh?`animation-delay:${Math.min(i*12,500)}ms`:""}" data-e="${e.id}" data-d="${d}">${txt}${lk?'<span class="lk"></span>':""}</td>`}).join("")}
+      <td class="sum" title="Objetivo según contrato: ${fmtH(p.target)}">${fmtH(p.h)}<br><small style="color:${Math.abs(diff)>8?"var(--bad)":"var(--muted)"}">${diff>=0?"+":""}${fmtH(diff)}</small></td><td class="sum">${p.n}</td><td class="sum">${p.we}</td>${PRO?`<td class="sum"><button class="btn sm ghost" data-ics="${e.id}" title="Descargar su calendario">📅</button></td>`:""}</tr>`}).join("");
+  const covRows=S.shifts.filter(sh=>(S.coverage[sh.id]||[]).some(x=>x>0)).map(sh=>`<tr class="covrow"><td class="name" style="font-size:11px;font-weight:700"><span class="dot" style="background:${esc(sh.color)}"></span> Cobertura ${esc(sh.code)}</td>${Array.from({length:n},(_,i)=>{const r=A.cov[i+1][sh.id];if(!r.need&&!r.have)return"<td></td>";const c=r.have<r.need?"cov-bad":r.have>r.need?"cov-over":"cov-ok";return`<td class="${c}" title="${r.have} de ${r.need}">${r.have<r.need?"−"+(r.need-r.have):r.have>r.need?"+"+(r.have-r.need):"✓"}</td>`}).join("")}<td colspan="${PRO?4:3}"></td></tr>`).join("");
+  const totalH=Object.values(A.per).reduce((a,p)=>a+p.h,0);
+  const errs=A.issues.filter(i=>i[0]==="bad").length,warns=A.issues.filter(i=>i[0]==="warn").length;
+  v.innerHTML=`<section class="card">
+   <div class="gridbar"><h2>4 · Cuadrante</h2>
+    <div class="month"><button class="btn sm" id="prevM" aria-label="Mes anterior">‹</button><select id="selM">${MONTHS.map((mm,i)=>`<option value="${i}" ${i===m?"selected":""}>${mm}</option>`).join("")}</select><select id="selY">${yrs.map(yy=>`<option ${yy===y?"selected":""}>${yy}</option>`).join("")}</select><button class="btn sm" id="nextM" aria-label="Mes siguiente">›</button></div>
+    <span style="flex:1"></span>
+    <button class="btn sm" id="regen" title="Genera otra versión respetando las casillas que has fijado">🔀 Otra versión</button>
+    <button class="btn sm" id="bPrint">🖨️ Imprimir / PDF</button>
+    <button class="btn sm" id="xlsx">📊 Excel</button>
+   </div>
+   ${S.generated?"":`<div class="issue warn" style="margin-bottom:10px">Este mes aún no se ha generado. Pulsa <b>⚡ Generar cuadrante</b>.</div>`}
+   <div class="scroller"><table class="g"><thead>${head}</thead><tbody>${rows}${covRows}</tbody></table></div>
+   <div class="legend">${S.shifts.map(sh=>`<span class="lg"><span class="dot" style="background:${esc(sh.color)}"></span><b>${esc(sh.code)}</b> ${esc(sh.name)} ${esc(sh.start)}–${esc(sh.end)}${sh.start2?` y ${esc(sh.start2)}–${esc(sh.end2)}`:""}</span>`).join("")}<span class="lg"><span class="dot" style="background:#FFD9E4"></span><b>V</b> Vacaciones</span><span class="lg">· Libre</span><span class="lg"><span class="dot" style="background:var(--ink);border-radius:50%;width:6px;height:6px"></span> Fijado a mano</span></div>
+   <div class="stats"><div class="stat"><b>${S.employees.length}</b><span>personas</span></div><div class="stat"><b>${fmtH(totalH)}</b><span>horas planificadas</span></div><div class="stat"><b style="color:${A.short?"var(--bad)":"var(--ok)"}">${A.short?A.short:"✓"}</b><span>${A.short?"turnos sin cubrir":"todo cubierto"}</span></div><div class="stat"><b style="color:${errs?"var(--bad)":warns?"var(--warn)":"var(--ok)"}">${errs+warns||"✓"}</b><span>${errs+warns?"avisos laborales":"sin avisos laborales"}</span></div></div>
+   <p class="hint">Toca una casilla para cambiarla: queda fijada y se respeta al generar otra versión. Toca el número de un día para marcarlo como festivo.</p>
+   <div class="issues">${A.issues.length?A.issues.slice(0,40).map(([k,t])=>`<div class="issue ${k}">${k==="bad"?"⛔":"⚠️"} ${esc(t)}</div>`).join("")+(A.issues.length>40?`<div class="hint">…y ${A.issues.length-40} avisos más.</div>`:""):(S.generated?`<div class="issue ok">✓ Sin problemas: descansos, días libres y horas dentro de las reglas.</div>`:"")}</div>
+  </section>`;
+  v.querySelectorAll("td.c").forEach(td=>td.onclick=ev=>cellMenu(ev,td.dataset.e,+td.dataset.d));
+  v.querySelectorAll("th.day").forEach(th=>th.onclick=()=>{const k=`${y}-${m}`;holidaySet();const dt=iso(y,m,+th.dataset.day);const L=S.holidays[k];const i=L.indexOf(dt);if(i>=0)L.splice(i,1);else L.push(dt);save();render();toast(i>=0?"Día normal":"Marcado como festivo (se cubre como domingo)")});
+  v.querySelectorAll("[data-ics]").forEach(b=>b.onclick=()=>exportIcs(b.dataset.ics));
+  const chg=(yy,mm)=>{if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}S.year=yy;S.month=mm;S.generated=S.employees.some(e=>Object.keys(S.grid[e.id]||{}).some(k=>k.startsWith(`${yy}-${pad(mm+1)}`)));save();render()};
+  $("#prevM").onclick=()=>chg(y,m-1);$("#nextM").onclick=()=>chg(y,m+1);
+  $("#selM").onchange=e=>chg(y,+e.target.value);$("#selY").onchange=e=>chg(+e.target.value,m);
+  $("#regen").onclick=()=>busyGen();$("#bPrint").onclick=doPrint;$("#xlsx").onclick=exportXlsx;
+}
+function bindGo(v){v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setTab(b.dataset.go))}
+function busyGen(){const b=$("#bGen");b.innerHTML='<span class="loader"></span><span class="lbl"> Generando…</span>';b.disabled=true;setTimeout(()=>{try{generate()}catch(e){console.error(e);toast("Algo ha fallado al generar. Revisa que los turnos tengan hora de entrada y salida.")}b.disabled=false;b.innerHTML='⚡<span class="lbl"> Generar cuadrante</span>'},320)}
+
+/* ---------- Cell menu ---------- */
+function closePop(){document.querySelectorAll(".pop").forEach(p=>p.remove())}
+function cellMenu(ev,eid,d){
+  closePop();const e=S.employees.find(x=>x.id===eid);const dt=iso(S.year,S.month,d);
+  const p=document.createElement("div");p.className="pop";
+  const wd=DAYS_LONG[wdIdx(S.year,S.month,d)];
+  p.innerHTML=`<div class="ttl">${esc(e.name)} · ${wd} ${d}</div>`+S.shifts.map(sh=>`<button data-v="${sh.id}"><span class="k" style="background:${esc(sh.color)}">${esc(sh.code)}</span>${esc(sh.name)} <span class="hint">${esc(sh.start)}–${esc(sh.end2||sh.end)}</span></button>`).join("")+
+   `<button data-v="L"><span class="k" style="background:#EEF1F5">·</span>Libre</button><button data-v="V"><span class="k" style="background:#FFD9E4;color:#A23157">V</span>Vacaciones / ausencia</button><button data-v="__unlock"><span class="k" style="background:#fff;border:1px solid var(--line)">↺</span>Dejar en automático</button>`;
+  document.body.appendChild(p);
+  const r=ev.currentTarget.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;
+  let left=Math.min(window.innerWidth-pw-8,Math.max(8,r.left)),top=r.bottom+6;if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+  p.style.left=left+"px";p.style.top=top+"px";
+  p.querySelectorAll("button").forEach(b=>b.onclick=()=>{pushUndo();S.grid[eid]=S.grid[eid]||{};S.locked[eid]=S.locked[eid]||{};
+    if(b.dataset.v==="__unlock"){delete S.locked[eid][dt]}else{S.grid[eid][dt]=b.dataset.v;S.locked[eid][dt]=true;if(!S.generated){S.generated=true}}
+    closePop();save();render()});
+  setTimeout(()=>document.addEventListener("pointerdown",function h(x){if(!p.contains(x.target)){closePop();document.removeEventListener("pointerdown",h)}}),0);
+}
+
+/* ---------- Exports ---------- */
+function doPrint(){
+  const y=S.year,m=S.month,n=daysIn(y,m),hol=holidaySet(),A=analyse();
+  $("#print").innerHTML=`<h1>${esc(S.business)} — Cuadrante de ${MONTHS[m].toLowerCase()} ${y}</h1><div class="meta">Generado el ${new Date().toLocaleDateString("es-ES")}</div>
+  <table><thead><tr><th>Nombre</th>${Array.from({length:n},(_,i)=>{const d=i+1,w=wdIdx(y,m,d);return`<th style="${w>=5||hol.has(iso(y,m,d))?"background:#f1ece2":""}">${d}<br>${hol.has(iso(y,m,d))?"F":DAYS[w]}</th>`}).join("")}<th>Horas</th></tr></thead><tbody>
+  ${S.employees.map(e=>`<tr><td class="n">${esc(e.name)}</td>${Array.from({length:n},(_,i)=>{const v=(S.grid[e.id]||{})[iso(y,m,i+1)],sh=v&&shiftById(v);return sh?`<td style="background:${esc(sh.color)};font-weight:700">${esc(sh.code)}</td>`:v==="V"?`<td style="background:#FFD9E4">V</td>`:"<td></td>"}).join("")}<td>${fmtH(A.per[e.id].h)}</td></tr>`).join("")}</tbody></table>
+  <div class="lgp">${S.shifts.map(sh=>`<b>${esc(sh.code)}</b> = ${esc(sh.name)} (${esc(sh.start)}–${esc(sh.end)}${sh.start2?` y ${esc(sh.start2)}–${esc(sh.end2)}`:""})`).join(" · ")} · <b>V</b> = Vacaciones · vacío = Libre</div>
+  ${PRO?"":`<div class="wm">Hecho con la versión gratuita de Cuadrantia · ko-fi.com/l3x</div>`}`;
+  setTimeout(()=>window.print(),50);
+}
+function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"cuadrante";
+function exportIcs(eid){
+  if(!PRO){upsell("Enviar el turno de cada persona a su calendario del móvil es parte de la versión completa.");return}
+  const e=S.employees.find(x=>x.id===eid),y=S.year,m=S.month,n=daysIn(y,m);
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cuadrantia//ES","CALSCALE:GREGORIAN",`X-WR-CALNAME:Turnos ${e.name}`];
+  const f=(dt,min)=>{const d=new Date(+dt.slice(0,4),+dt.slice(5,7)-1,+dt.slice(8,10));d.setMinutes(min);return`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`};
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  for(let d=1;d<=n;d++){const dt=iso(y,m,d),v=(S.grid[e.id]||{})[dt],sh=v&&shiftById(v);if(!sh)continue;
+    segs(sh).forEach(([a,b],i)=>L.push("BEGIN:VEVENT",`UID:${e.id}-${dt}-${i}@cuadrantia`,`DTSTAMP:${stamp}`,`DTSTART:${f(dt,a)}`,`DTEND:${f(dt,b)}`,`SUMMARY:Turno ${sh.name} · ${S.business.replace(/[,;\n]/g," ")}`,"END:VEVENT"))}
+  L.push("END:VCALENDAR");download(`turnos-${slug(e.name)}-${MONTHS[m].toLowerCase()}-${y}.ics`,new Blob([L.join("\r\n")],{type:"text/calendar"}));toast(`Calendario de ${e.name} descargado. Ábrelo en el móvil para añadirlo.`)
+}
+/* minimal XLSX writer (zip store) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){const enc=new TextEncoder();const parts=[],cent=[];let off=0;
+  files.forEach(([name,str])=>{const nb=enc.encode(name),data=enc.encode(str),crc=CRC(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cent.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length});
+  const csize=cent.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cent,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function colL(i){let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s}
+function exportXlsx(){
+  if(!PRO){upsell("La exportación a Excel es parte de la versión completa.");return}
+  const y=S.year,m=S.month,n=daysIn(y,m),A=analyse(),x=s=>esc(s);
+  const fills=S.shifts.map(sh=>sh.color.replace("#","").toUpperCase());
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="${3+fills.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFD9E4"/></patternFill></fill>${fills.map(f=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${f}"/></patternFill></fill>`).join("")}</fills><borders count="2"><border/><border><left style="thin"><color rgb="FFCCCCCC"/></left><right style="thin"><color rgb="FFCCCCCC"/></right><top style="thin"><color rgb="FFCCCCCC"/></top><bottom style="thin"><color rgb="FFCCCCCC"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="${4+fills.length}"><xf/><xf fontId="1" applyFont="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf fillId="2" borderId="1" fontId="1" applyFill="1" applyBorder="1" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>${fills.map((_,i)=>`<xf fillId="${3+i}" borderId="1" fontId="1" applyFill="1" applyBorder="1" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>`).join("")}</cellXfs></styleSheet>`;
+  const rows=[];const cell=(c,r,v,s=0,num)=>num?`<c r="${colL(c)}${r}" s="${s}"><v>${v}</v></c>`:`<c r="${colL(c)}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  rows.push(`<row r="1">${cell(0,1,`${S.business} — ${MONTHS[m]} ${y}`,1)}</row>`);
+  rows.push(`<row r="3">${cell(0,3,"Nombre",1)}${Array.from({length:n},(_,i)=>cell(i+1,3,`${i+1} ${DAYS[wdIdx(y,m,i+1)]}`,1)).join("")}${cell(n+1,3,"Horas",1)}${cell(n+2,3,"Objetivo",1)}</row>`);
+  S.employees.forEach((e,ri)=>{const r=4+ri;rows.push(`<row r="${r}">${cell(0,r,e.name,1)}${Array.from({length:n},(_,i)=>{const v=(S.grid[e.id]||{})[iso(y,m,i+1)],si=S.shifts.findIndex(s=>s.id===v);return si>=0?cell(i+1,r,S.shifts[si].code,4+si):v==="V"?cell(i+1,r,"V",3):cell(i+1,r,"",2)}).join("")}${cell(n+1,r,Math.round(A.per[e.id].h*10)/10,2,true)}${cell(n+2,r,Math.round(A.per[e.id].target*10)/10,2,true)}</row>`)});
+  let r=5+S.employees.length;rows.push(`<row r="${r}">${cell(0,r,"Leyenda",1)}</row>`);
+  S.shifts.forEach((sh,i)=>{r++;rows.push(`<row r="${r}">${cell(0,r,sh.code,4+i)}${cell(1,r,`${sh.name} ${sh.start}-${sh.end}${sh.start2?` y ${sh.start2}-${sh.end2}`:""}`)}</row>`)});
+  r++;rows.push(`<row r="${r}">${cell(0,r,"V",3)}${cell(1,r,"Vacaciones / ausencia")}</row>`);
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="3" topLeftCell="B4" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${n+1}" width="5.5" customWidth="1"/><col min="${n+2}" max="${n+3}" width="10" customWidth="1"/></cols><sheetData>${rows.join("")}</sheetData><pageSetup orientation="landscape" paperSize="9"/></worksheet>`;
+  const blob=zip([
+   ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+   ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${x(MONTHS[m]+" "+y)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+   ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet]]);
+  download(`cuadrante-${slug(S.business)}-${MONTHS[m].toLowerCase()}-${y}.xlsx`,blob);toast("Excel descargado");
+}
+function exportBackup(){download(`cuadrantia-copia-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));toast("Copia de seguridad descargada. Guárdala en un lugar seguro.")}
+function importBackup(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.employees)||!Array.isArray(o.shifts))throw 0;pushUndo();S=migrate(o);
+  if(!PRO&&S.employees.length>FREE_MAX_EMP){S.employees=S.employees.slice(0,FREE_MAX_EMP);toast(`Importado. La versión gratuita muestra solo ${FREE_MAX_EMP} personas.`)}else toast("Copia restaurada ✓");save();render()}catch(e){toast("Ese archivo no es una copia válida de Cuadrantia")}};r.readAsText(file)}
+
+/* ---------- UI helpers ---------- */
+let toastT;function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800)}
+function modal(html){const s=document.createElement("div");s.className="scrim";s.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(s);s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))s.remove()});return s}
+function confirmBox(t,b,ok,fn){const s=modal(`<h3>${esc(t)}</h3><p>${esc(b)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="okB">${esc(ok)}</button></div>`);$("#okB",s).onclick=()=>{s.remove();fn()}}
+function upsell(reason){modal(`<h3>Desbloquea Cuadrantia completo</h3><p>${esc(reason)}</p><div class="steps"><div class="step"><i>✓</i><div><b>Equipos sin límite</b> de personas y turnos</div></div><div class="step"><i>✓</i><div><b>Excel real (.xlsx)</b> con colores, listo para enviar o colgar</div></div><div class="step"><i>✓</i><div><b>Calendario para el móvil</b> de cada empleado (.ics)</div></div><div class="step"><i>✓</i><div><b>Impresión y PDF</b> sin marca de agua</div></div><div class="step"><i>✓</i><div><b>Pago único</b>, sin cuotas. Funciona sin internet.</div></div></div><p class="hint">Tus datos se pasan a la versión completa con <b>Archivo → Copia de seguridad</b>.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Ahora no</button><a class="btn primary" href="${BUY_URL}" target="_blank" rel="noopener">Comprar por 19,90 €</a></div>`)}
+function fileMenu(){const s=modal(`<h3>Archivo</h3><div class="list">
+  <button class="btn" data-a="print">🖨️ Imprimir o guardar como PDF</button>
+  <button class="btn" data-a="xlsx">📊 Descargar Excel (.xlsx)${PRO?"":" · completo"}</button>
+  <button class="btn" data-a="backup">💾 Descargar copia de seguridad</button>
+  <button class="btn" data-a="import">📂 Restaurar una copia</button>
+  <button class="btn" data-a="sample">✨ Cargar el ejemplo</button>
+  <button class="btn" data-a="help">❓ Cómo funciona</button></div>
+  <p class="hint" style="margin-top:14px">Los datos se guardan automáticamente en este navegador. Haz una copia de vez en cuando por si cambias de ordenador o borras el historial.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cerrar</button></div>`);
+  s.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{s.remove();({print:()=>{if(S.tab!=="grid")setTab("grid");doPrint()},xlsx:exportXlsx,backup:exportBackup,import:()=>$("#fileIn").click(),sample:()=>{pushUndo();S=sampleState();save();generate()},help:welcome})[b.dataset.a]()})}
+function welcome(){const s=modal(`<h3>Tu cuadrante de turnos en un minuto</h3><p>Cuadrantia reparte los turnos de tu equipo respetando descansos, días libres y horas de contrato. Sin registros y sin cuotas.</p>
+  <div class="steps"><div class="step"><i>1</i><div><b>Turnos:</b> mañana, tarde, noche, partido… con sus horarios.</div></div><div class="step"><i>2</i><div><b>Equipo:</b> cada persona con sus horas, turnos posibles y vacaciones.</div></div><div class="step"><i>3</i><div><b>Necesidades:</b> cuánta gente hace falta cada día.</div></div><div class="step"><i>4</i><div><b>Generar:</b> listo para imprimir, ajustar a mano o pasar a Excel.</div></div></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="wStart">Empezar con lo mío</button><button class="btn primary" id="wSample">Ver un ejemplo</button></div>`);
+  $("#wStart",s).onclick=()=>{s.remove();S.welcomed=true;S.tab="shifts";save();render()};
+  $("#wSample",s).onclick=()=>{s.remove();S=sampleState();save();generate()};
+}
+$("#bGen").onclick=()=>busyGen();
+$("#bMenu").onclick=fileMenu;
+$("#bUndo").onclick=doUndo;
+$("#fileIn").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}if(e.key==="Escape"){closePop();document.querySelectorAll(".scrim").forEach(s=>s.remove())}});
+window.addEventListener("resize",closePop);
+render();
+if(!S.welcomed)welcome();
+</script>
+</body>
+</html>

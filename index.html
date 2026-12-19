@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadrantia · Generador de cuadrantes de turnos automático (pago único)</title>
+<meta name="claude:search" content="Página de venta de Cuadrantia, un generador automático de cuadrantes de turnos para pequeños negocios. Explica el problema, los cuatro pasos, funciones, comparativa, precio de pago único, preguntas frecuentes y condiciones. Incluye una versión gratuita de la herramienta para probarla.">
+<meta name="description" content="Genera el cuadrante de turnos de tu equipo en segundos: respeta descansos de 12 h, días libres y horas de contrato. Exporta a PDF y Excel. Sin cuotas ni registros. Prueba gratis.">
+<meta property="og:title" content="Cuadrantia · Tu cuadrante de turnos, hecho en segundos">
+<meta property="og:description" content="Reparte mañanas, tardes, noches y partidos respetando descansos y horas de contrato. Pago único de 19,90 €.">
+<meta property="og:image" content="https://l3xssj.github.io/cuadrantia/assets/og.jpg">
+<meta property="og:url" content="https://l3xssj.github.io/cuadrantia/">
+<link rel="canonical" href="https://l3xssj.github.io/cuadrantia/">
+<meta name="theme-color" content="#14213D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314213D'/%3E%3Crect x='12' y='12' width='18' height='18' rx='4' fill='%23FF7A3D'/%3E%3Crect x='34' y='12' width='18' height='18' rx='4' fill='%23fff' opacity='.9'/%3E%3Crect x='12' y='34' width='18' height='18' rx='4' fill='%23fff' opacity='.9'/%3E%3Crect x='34' y='34' width='18' height='18' rx='4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cuadrantia","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows, macOS, Android, iOS","offers":{"@type":"Offer","price":"19.90","priceCurrency":"EUR"},"description":"Generador automático de cuadrantes de turnos para pequeños negocios con reglas laborales españolas."}</script>
+<style>
+:root{--ink:#14213D;--ink2:#2B3A5C;--muted:#5D6B86;--line:#E3E7EF;--bg:#F6F4EF;--acc:#FF7A3D;--acc2:#E8622A;--ok:#1F9D6B;--bad:#D6453D;
+font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(246,244,239,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(20,33,61,.06)}
+nav .w{display:flex;align-items:center;gap:18px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:32px;height:32px}
+nav .links{display:flex;gap:18px;margin-left:auto;font-weight:600;font-size:15px}
+nav .links a{text-decoration:none;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px;border:1.5px solid var(--ink);transition:transform .12s ease,box-shadow .2s ease,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 8px 24px rgba(255,122,61,.35)}
+.btn.p:hover{background:var(--acc2)}
+.btn.s{background:#fff}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:10px}
+header.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.02fr 1fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.eyebrow b{color:var(--acc2)}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 18px}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,122,61,.35) 62%)}
+.lead{font-size:19px;color:var(--ink2);max-width:540px;margin:0 0 26px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--muted);font-weight:600}
+.trust span:before{content:"✓ ";color:var(--ok);font-weight:900}
+.frame{background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(20,33,61,.18),0 2px 6px rgba(20,33,61,.06);overflow:hidden;transform:perspective(1400px) rotateY(-7deg) rotateX(2deg);transition:transform .6s ease}
+.frame:hover{transform:none}
+.frame .bar{height:30px;background:#EEF0F4;display:flex;gap:6px;align-items:center;padding:0 12px}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#D5DAE3}
+.frame img{display:block;width:100%;height:auto}
+section{padding:72px 0}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em;line-height:1.08;margin:0 0 14px}
+.sub{font-size:18px;color:var(--ink2);max-width:680px;margin:0 0 36px}
+.pain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pc{background:#fff;border-radius:16px;padding:22px;border:1px solid var(--line)}
+.pc .ico{font-size:26px}
+.pc h3{margin:10px 0 6px;font-size:18px}
+.pc p{margin:0;color:var(--ink2);font-size:15.5px}
+.dark{background:var(--ink);color:#fff}
+.dark .sub{color:#C9D1E3}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px}
+.st:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);font-weight:800;margin-bottom:12px}
+.st h3{margin:0 0 6px;font-size:18px}.st p{margin:0;color:#C9D1E3;font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.f{background:#fff;border-radius:16px;padding:22px;border:1px solid var(--line)}
+.f h3{margin:0 0 6px;font-size:17px}.f p{margin:0;color:var(--ink2);font-size:15px}
+.f .tag{display:inline-block;font-size:12px;font-weight:800;background:#FFE9DD;color:var(--acc2);padding:3px 8px;border-radius:99px;margin-bottom:10px}
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);font-size:15px}
+.cmp th,.cmp td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{background:#F1EFE9;font-size:14px}
+.cmp th.us{background:var(--ink);color:#fff}
+.cmp td.us{background:#FFF6F1;font-weight:700}
+.cmp tr:last-child td{border-bottom:0}
+.y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
+.who{display:flex;flex-wrap:wrap;gap:10px}
+.who span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-weight:700}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:880px}
+.pl{background:#fff;border-radius:20px;padding:28px;border:1px solid var(--line)}
+.pl.pro{border:2px solid var(--acc);box-shadow:0 20px 60px rgba(255,122,61,.18);position:relative}
+.pl.pro:after{content:"Recomendado";position:absolute;top:-13px;left:24px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px}
+.pl h3{margin:0;font-size:20px}
+.amt{font-size:46px;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}
+.amt small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}
+.pl ul{padding:0;margin:18px 0 24px;list-style:none;display:grid;gap:9px}
+.pl li:before{content:"✓";color:var(--ok);font-weight:900;margin-right:10px}
+.pl li.x:before{content:"–";color:var(--muted)}
+.pl .btn{width:100%}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary:after{content:"+";font-size:22px;line-height:1;color:var(--acc2)}
+details[open] summary:after{content:"–"}
+details p{margin:0 0 16px;color:var(--ink2)}
+.legal{font-size:14.5px;color:var(--ink2)}
+.legal h3{font-size:17px;margin:26px 0 6px;color:var(--ink)}
+.legal p,.legal li{margin:0 0 8px}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.frame{transform:none}}
+@media (max-width:900px){
+ .hero .grid,.price{grid-template-columns:1fr}
+ .pain,.feat{grid-template-columns:1fr}
+ .steps{grid-template-columns:1fr 1fr}
+ nav .links a.hide{display:none}
+ .frame{transform:none}
+ header.hero{padding-top:36px}
+ .cmp{font-size:13.5px}.cmp th,.cmp td{padding:10px}
+}
+@media (max-width:520px){.steps{grid-template-columns:1fr}.ctas .btn{width:100%}}
+</style>
+</head>
+<body>
+<nav><div class="w">
+ <a class="logo" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="24" height="24" rx="6" fill="#FF7A3D"/><rect x="34" y="6" width="24" height="24" rx="6" fill="#14213D"/><rect x="6" y="34" width="24" height="24" rx="6" fill="#14213D"/><rect x="34" y="34" width="24" height="24" rx="6" fill="#14213D" opacity=".3"/></svg>Cuadrantia</a>
+ <div class="links"><a class="hide" href="#como">Cómo funciona</a><a class="hide" href="#precio">Precio</a><a class="hide" href="#faq">Preguntas</a><a class="btn p sm" href="app/">Probar gratis</a></div>
+</div></nav>
+
+<header class="hero"><div class="w grid">
+ <div>
+  <span class="eyebrow">Para bares, tiendas, residencias, clínicas… · <b>Pago único</b></span>
+  <h1>Tu cuadrante de turnos, <em>hecho en segundos</em>.</h1>
+  <p class="lead">Dile a Cuadrantia qué turnos tienes, quién trabaja y cuánta gente necesitas cada día. Reparte el mes entero respetando descansos de 12 horas, días libres y horas de contrato. Lo imprimes, lo pasas a Excel o lo mandas al móvil de cada empleado.</p>
+  <div class="ctas"><a class="btn p" href="app/">Probar gratis ahora →</a><a class="btn s" href="https://ko-fi.com/l3x/shop" target="_blank" rel="noopener">Comprar · 19,90 €</a></div>
+  <div class="trust"><span>Sin registros</span><span>Sin cuotas mensuales</span><span>Tus datos no salen de tu ordenador</span></div>
+ </div>
+ <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/app-desktop.jpg" width="1280" height="760" alt="Cuadrante de enero generado por Cuadrantia para un bar de 7 personas, con turnos de mañana, tarde y partido y la cobertura de cada día comprobada"></div>
+</div></header>
+
+<section><div class="w reveal">
+ <h2>Hacer el cuadrante a mano es un rompecabezas cada mes</h2>
+ <p class="sub">Las plantillas de Excel gratuitas son una rejilla vacía: tú decides cada casilla. Y los programas de turnos se pagan cada mes, a veces por empleado.</p>
+ <div class="pain">
+  <div class="pc"><div class="ico">🧩</div><h3>Horas cuadrando casillas</h3><p>Que nadie repita fin de semana, que se cubra el viernes, que Marta libre el lunes… y vuelta a empezar cuando alguien pide vacaciones.</p></div>
+  <div class="pc"><div class="ico">⚖️</div><h3>Descansos que se escapan</h3><p>Cerrar a las 23:30 y abrir a las 7:30 son solo 8 horas. El Estatuto exige 12 entre jornadas. A mano, es fácil que se cuele.</p></div>
+  <div class="pc"><div class="ico">💸</div><h3>Software caro para 6 personas</h3><p>Las aplicaciones de RR. HH. cobran cada mes y piden que todo el equipo se registre. Para un negocio pequeño, sobra.</p></div>
+ </div>
+</div></section>
+
+<section class="dark" id="como"><div class="w reveal">
+ <h2>Cuatro pasos y listo</h2>
+ <p class="sub">La primera vez tardas unos minutos en meter a tu equipo. Los meses siguientes, un clic.</p>
+ <div class="steps">
+  <div class="st"><h3>Tus turnos</h3><p>Mañana, tarde, noche, partido… con sus horarios. La duración se calcula sola.</p></div>
+  <div class="st"><h3>Tu equipo</h3><p>Horas de contrato, qué turnos puede hacer cada persona, el día que libra siempre y sus vacaciones.</p></div>
+  <div class="st"><h3>Lo que necesitas</h3><p>Cuántas personas hacen falta en cada turno de lunes a domingo. Te avisa si no os llega.</p></div>
+  <div class="st"><h3>Generar</h3><p>Reparte el mes completo. Ajusta a mano lo que quieras y pide otra versión sin perder tus cambios.</p></div>
+ </div>
+</div></section>
+
+<section><div class="w reveal">
+ <h2>Lo que hace por ti</h2>
+ <p class="sub">Todo funciona en el navegador, también sin conexión. No hay que instalar nada ni crear cuentas.</p>
+ <div class="feat">
+  <div class="f"><span class="tag">Automático</span><h3>Reparto justo</h3><p>Equilibra horas, noches y fines de semana entre todos, y prueba decenas de combinaciones para quedarse con la mejor.</p></div>
+  <div class="f"><span class="tag">Reglas</span><h3>Avisos laborales</h3><p>Descanso de 12 h entre turnos, días libres por semana, máximo de días seguidos y de horas por turno. Ajustable a tu convenio.</p></div>
+  <div class="f"><span class="tag">Cobertura</span><h3>Ningún hueco sin ver</h3><p>Una fila por turno te marca en rojo el día que falta gente y en naranja el que sobra.</p></div>
+  <div class="f"><span class="tag">Exportar</span><h3>PDF y Excel</h3><p>Imprímelo en A4 para colgarlo o descárgalo como Excel (.xlsx) con colores para enviarlo.</p></div>
+  <div class="f"><span class="tag">Móvil</span><h3>Calendario de cada empleado</h3><p>Un archivo .ics por persona: lo abre en su móvil y tiene sus turnos en el calendario.</p></div>
+  <div class="f"><span class="tag">Privado</span><h3>Tus datos, en tu equipo</h3><p>Nombres y horarios se guardan solo en tu navegador. Puedes hacer copias de seguridad en un archivo.</p></div>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w reveal">
+ <h2>Comparado con lo de siempre</h2>
+ <p class="sub">Cuadrantia está pensado para equipos de 3 a 30 personas que solo necesitan el cuadrante bien hecho.</p>
+ <div style="overflow-x:auto"><table class="cmp">
+  <thead><tr><th></th><th>Plantilla de Excel gratis</th><th>Software de turnos por suscripción</th><th class="us">Cuadrantia</th></tr></thead>
+  <tbody>
+   <tr><td>Reparte los turnos solo</td><td class="n">No, a mano</td><td class="y">Sí</td><td class="us">Sí</td></tr>
+   <tr><td>Comprueba descansos y días libres</td><td class="n">No</td><td>Depende del plan</td><td class="us">Sí</td></tr>
+   <tr><td>Registro de empleados y app</td><td>No</td><td>Sí, cada uno</td><td class="us">No hace falta</td></tr>
+   <tr><td>Precio</td><td>0 €</td><td>Cuota mensual, a menudo por empleado</td><td class="us">19,90 € una sola vez</td></tr>
+   <tr><td>Funciona sin internet</td><td class="y">Sí</td><td class="n">No</td><td class="us">Sí</td></tr>
+  </tbody></table></div>
+ <p class="note">Si necesitas fichaje, nóminas o control de presencia, un software de RR. HH. completo te encaja mejor. Cuadrantia hace una cosa: el cuadrante.</p>
+</div></section>
+
+<section style="padding-top:0"><div class="w reveal">
+ <h2>Hecho para negocios con turnos</h2>
+ <div class="who"><span>☕ Bares y cafeterías</span><span>🍽️ Restaurantes</span><span>🛍️ Tiendas y comercios</span><span>👵 Residencias</span><span>🩺 Clínicas y farmacias</span><span>⛽ Gasolineras</span><span>🏨 Hoteles y hostales</span><span>🛡️ Vigilancia y conserjería</span><span>🏋️ Gimnasios</span><span>📞 Atención telefónica</span></div>
+</div></section>
+
+<section class="dark" id="precio"><div class="w reveal">
+ <h2>Un pago. Para siempre.</h2>
+ <p class="sub">Prueba la versión gratuita con tu propio equipo. Si te sirve, pasa a la completa y conserva todo lo que hayas hecho.</p>
+ <div class="price">
+  <div class="pl" style="color:var(--ink)"><h3>Gratis</h3><div class="amt">0 €</div><ul><li>Hasta 5 personas</li><li>Generación automática y avisos</li><li>Imprimir y PDF (con marca de agua)</li><li>Copia de seguridad</li><li class="x">Excel y calendario del móvil</li></ul><a class="btn s" href="app/">Abrir la versión gratuita</a></div>
+  <div class="pl pro" style="color:var(--ink)"><h3>Cuadrantia completo</h3><div class="amt">19,90 € <small>pago único</small></div><ul><li>Personas y turnos sin límite</li><li>Excel (.xlsx) con colores</li><li>Calendario .ics para cada empleado</li><li>Imprimir y PDF sin marca de agua</li><li>Funciona sin internet, en tu ordenador</li><li>Actualizaciones de la versión 1 incluidas</li></ul><a class="btn p" href="https://ko-fi.com/l3x/shop" target="_blank" rel="noopener">Comprar en Ko-fi →</a><p class="note">Pago seguro con tarjeta o PayPal a través de Ko-fi. Recibes el archivo al momento en tu correo.</p></div>
+ </div>
+</div></section>
+
+<section id="faq"><div class="w reveal" style="max-width:820px">
+ <h2>Preguntas frecuentes</h2>
+ <details><summary>¿Qué recibo exactamente al comprar?</summary><p>Un archivo (cuadrantia.html) que se abre con cualquier navegador: Chrome, Edge, Safari o Firefox, en ordenador, tablet o móvil. Lo guardas donde quieras y funciona sin internet. Ko-fi te lo envía en cuanto se completa el pago.</p></details>
+ <details><summary>¿Tengo que instalar algo o crear una cuenta?</summary><p>No. Ni tú ni tus empleados. Haces doble clic en el archivo y se abre.</p></details>
+ <details><summary>¿Dónde se guardan los datos de mi equipo?</summary><p>Solo en tu navegador, en tu dispositivo. Cuadrantia no envía nada a ningún servidor: el archivo bloquea cualquier conexión a internet. Para no perder nada, usa Archivo → Descargar copia de seguridad.</p></details>
+ <details><summary>¿Cumple la ley laboral?</summary><p>Comprueba las reglas generales del Estatuto de los Trabajadores (12 h de descanso entre jornadas, descanso semanal, 9 h ordinarias diarias) y puedes ajustarlas a tu convenio. Es una ayuda para no equivocarte, no un asesoramiento jurídico: la responsabilidad del cuadrante final es de la empresa.</p></details>
+ <details><summary>¿Sirve para turnos de noche y partidos?</summary><p>Sí. Puedes crear tantos turnos como quieras, incluidos los que cruzan la medianoche y los partidos con dos tramos.</p></details>
+ <details><summary>¿Y si mi equipo no llega a cubrir todo?</summary><p>Cuadrantia cubre todo lo posible sin saltarse las reglas y te marca en rojo los huecos, para que decidas: contratar un refuerzo, ampliar horas o cerrar ese turno.</p></details>
+ <details><summary>¿Puedo pasar lo que hice en la versión gratuita?</summary><p>Sí. En la gratuita, Archivo → Descargar copia de seguridad. En la completa, Archivo → Restaurar una copia.</p></details>
+ <details><summary>¿Es una suscripción?</summary><p>No. Pagas 19,90 € una vez. No hay cuotas ni renovaciones.</p></details>
+ <details><summary>¿Y si no me funciona?</summary><p>Escríbenos por Ko-fi en los 14 días siguientes a la compra y te devolvemos el dinero.</p></details>
+</div></section>
+
+<section id="legal" style="padding-top:0"><div class="w legal" style="max-width:820px">
+ <h2 style="font-size:28px">Privacidad y condiciones</h2>
+ <h3>Privacidad</h3>
+ <p>La aplicación Cuadrantia no recoge, envía ni almacena datos en servidores. Todo lo que introduces (nombres, horarios, vacaciones) se guarda en el almacenamiento local de tu navegador y puedes borrarlo en Reglas → Borrar todo. Esta web no usa cookies de seguimiento ni analítica.</p>
+ <p>Los pagos se procesan en Ko-fi (y PayPal o Stripe). Esos servicios tratan tus datos de pago según sus propias políticas; nosotros solo recibimos el nombre y el correo que Ko-fi comparte para entregarte la compra y atender devoluciones.</p>
+ <h3>Condiciones de uso</h3>
+ <ul>
+  <li>La compra da una licencia de uso para un negocio (todos sus centros y responsables). No puedes revender ni redistribuir el archivo.</li>
+  <li>Incluye las actualizaciones de la versión 1, que se envían por Ko-fi.</li>
+  <li>Cuadrantia es una herramienta de ayuda. Las comprobaciones laborales son orientativas y no sustituyen a tu convenio colectivo ni a tu asesoría laboral.</li>
+  <li>Al ser contenido digital que recibes al momento, aceptas que la entrega empiece al pagar. Aun así, ofrecemos la devolución durante 14 días si no te funciona.</li>
+  <li>Contacto y soporte: mensaje a través de <a href="https://ko-fi.com/l3x" target="_blank" rel="noopener">ko-fi.com/l3x</a>.</li>
+ </ul>
+ <p id="titular" style="font-size:13px;color:var(--muted)">Titular: l3x (ko-fi.com/l3x).</p>
+</div></section>
+
+<footer><div class="w"><span>© 2026 Cuadrantia · Hecho en España</span><span><a href="app/">Versión gratuita</a> · <a href="#legal">Privacidad y condiciones</a> · <a href="https://ko-fi.com/l3x/shop" target="_blank" rel="noopener">Comprar</a></span></div></footer>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
