@@ -171,7 +171,7 @@ table.g tr.covrow td{font-size:11px;font-weight:700;height:26px;background:#FAFB
 const EDITION = "free"; // "free" | "pro"
 const PRO = EDITION === "pro";
 const FREE_MAX_EMP = 5;
-const BUY_URL = "https://ko-fi.com/l3x/shop";
+const BUY_URL = "https://ko-fi.com/s/c14312b9a0";
 const STORE_KEY = "cuadrantia.v1";
 const DAYS = ["L","M","X","J","V","S","D"];
 const DAYS_LONG = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -489,7 +489,7 @@ function doPrint(){
   <table><thead><tr><th>Nombre</th>${Array.from({length:n},(_,i)=>{const d=i+1,w=wdIdx(y,m,d);return`<th style="${w>=5||hol.has(iso(y,m,d))?"background:#f1ece2":""}">${d}<br>${hol.has(iso(y,m,d))?"F":DAYS[w]}</th>`}).join("")}<th>Horas</th></tr></thead><tbody>
   ${S.employees.map(e=>`<tr><td class="n">${esc(e.name)}</td>${Array.from({length:n},(_,i)=>{const v=(S.grid[e.id]||{})[iso(y,m,i+1)],sh=v&&shiftById(v);return sh?`<td style="background:${esc(sh.color)};font-weight:700">${esc(sh.code)}</td>`:v==="V"?`<td style="background:#FFD9E4">V</td>`:"<td></td>"}).join("")}<td>${fmtH(A.per[e.id].h)}</td></tr>`).join("")}</tbody></table>
   <div class="lgp">${S.shifts.map(sh=>`<b>${esc(sh.code)}</b> = ${esc(sh.name)} (${esc(sh.start)}–${esc(sh.end)}${sh.start2?` y ${esc(sh.start2)}–${esc(sh.end2)}`:""})`).join(" · ")} · <b>V</b> = Vacaciones · vacío = Libre</div>
-  ${PRO?"":`<div class="wm">Hecho con la versión gratuita de Cuadrantia · ko-fi.com/l3x</div>`}`;
+  ${PRO?"":`<div class="wm">Hecho con la versión gratuita de Cuadrantia · l3xssj.github.io/cuadrantia</div>`}`;
   setTimeout(()=>window.print(),50);
 }
 function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
